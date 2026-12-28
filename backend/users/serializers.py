@@ -1,3 +1,4 @@
+from djoser.serializers import SetPasswordSerializer
 from rest_framework import serializers
 from .models import User
 
@@ -43,3 +44,16 @@ class UserCreateSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         return User.objects.create_user(**validated_data)
+
+
+class CustomSetPasswordSerializer(SetPasswordSerializer):
+    def validate_current_password(self, value):
+        return super().validate_current_password(value)
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        if attrs['new_password'] == attrs['current_password']:
+            raise serializers.ValidationError(
+                {'new_password': 'Новый пароль не должен совпадать с текущим.'}
+            )
+        return attrs
