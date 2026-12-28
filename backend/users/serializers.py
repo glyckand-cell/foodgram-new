@@ -25,7 +25,10 @@ class UserSerializer(serializers.ModelSerializer):
     def get_avatar(self, obj):
         if not obj.avatar:
             return None
-        return obj.avatar.url
+        request = self.context.get('request')
+        if request is None:
+            return obj.avatar.url
+        return request.build_absolute_uri(obj.avatar.url)
 
 
 class UserCreateSerializer(serializers.ModelSerializer):
@@ -33,7 +36,10 @@ class UserCreateSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ('email', 'username', 'first_name', 'last_name', 'password')
+        fields = (
+            'id', 'email', 'username', 'first_name', 'last_name', 'password',
+        )
+        read_only_fields = ('id',)
 
     def create(self, validated_data):
         return User.objects.create_user(**validated_data)
